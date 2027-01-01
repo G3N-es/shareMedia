@@ -300,9 +300,10 @@ void qtractorOptions::loadOptions (void)
 	// Plugin list weight options.
 	m_settings.beginGroup("/PluginsListWeight");
 	g_pluginWeights.clear();
-	for (const QString& sKey : m_settings.childKeys()) {
+	const QStringList& keys = m_settings.childKeys();
+	for (const QString& sKey : keys) {
 		const int iWeight = m_settings.value(sKey, 1).toInt();
-		if (iWeight == 0 || iWeight == 2)
+		if (iWeight != 1)
 			g_pluginWeights.insert(sKey, iWeight);
 	}
 	m_settings.endGroup();
@@ -466,6 +467,8 @@ void qtractorOptions::loadOptions (void)
 	sCustomStyleTheme = m_settings.value("/StyleTheme").toString();
 	sCustomStyleSheet = m_settings.value("/StyleSheet").toString();
 	sCustomIconsTheme = m_settings.value("/IconsTheme").toString();
+	sCustomThemeDir   = m_settings.value("/ThemeDir").toString();
+	sCustomTheme      = m_settings.value("/Theme").toString();
 	m_settings.endGroup();
 
 	m_settings.endGroup(); // Preferences
@@ -474,15 +477,6 @@ void qtractorOptions::loadOptions (void)
 	m_settings.beginGroup("/Osc");
 	bOscServer     = m_settings.value("/Server", false).toBool();
 	iOscServerPort = m_settings.value("/ServerPort", 0).toInt();
-	m_settings.endGroup();
-
-	// Plugin list weight options.
-	m_settings.beginGroup("/PluginsListWeight");
-	for (const QString& sKey : m_settings.childKeys()) {
-		const int iWeight = m_settings.value(sKey, 1).toInt();
-		if (iWeight == 0 || iWeight == 2)
-			pluginWeights.insert(sKey, iWeight);
-	}
 	m_settings.endGroup();
 }
 
@@ -693,13 +687,6 @@ void qtractorOptions::saveOptions (void)
 	m_settings.setValue("/DummyLv2Hash", iDummyLv2Hash);
 	m_settings.endGroup();
 
-	// Plugin list weight options.
-	m_settings.beginGroup("/PluginsListWeight");
-	m_settings.remove("");
-	for (auto it = g_pluginWeights.constBegin(); it != g_pluginWeights.constEnd(); ++it)
-		m_settings.setValue(it.key(), it.value());
-	m_settings.endGroup();
-
 	// Instrument file list.
 	const QString sFilePrefix = "/File%1";
 	int iFile = 0;
@@ -834,6 +821,8 @@ void qtractorOptions::saveOptions (void)
 	m_settings.setValue("/StyleTheme", sCustomStyleTheme);
 	m_settings.setValue("/StyleSheet", sCustomStyleSheet);
 	m_settings.setValue("/IconsTheme", sCustomIconsTheme);
+	m_settings.setValue("/ThemeDir",   sCustomThemeDir);
+	m_settings.setValue("/Theme",      sCustomTheme);
 	m_settings.endGroup();
 
 	m_settings.endGroup(); // Preferences
@@ -847,9 +836,10 @@ void qtractorOptions::saveOptions (void)
 	// Plugin list weight options.
 	m_settings.beginGroup("/PluginsListWeight");
 	m_settings.remove("");
-	for (auto it = pluginWeights.constBegin(); it != pluginWeights.constEnd(); ++it)
+	for (auto it = g_pluginWeights.constBegin(); it != g_pluginWeights.constEnd(); ++it)
 		m_settings.setValue(it.key(), it.value());
 	m_settings.endGroup();
+
 
 	// Save/commit to disk.
 	m_settings.sync();
